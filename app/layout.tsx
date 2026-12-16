@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import "@/index.css";
-import "@/landing.css";
 import ThemeProvider from "@/components/ThemeProvider";
 import FluidCursor from "@/components/FluidCursor";
 
