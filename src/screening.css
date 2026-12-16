@@ -272,12 +272,6 @@ html.light .sr-hero__title { text-shadow: 0 2px 30px rgba(243, 240, 233, 0.8); }
   from { opacity: 0; transform: translateY(0.4em); filter: blur(8px); }
 }
 
-.sr-hero__sub {
-  margin: 1.1rem 0 0;
-  color: var(--sr-muted);
-  font: 300 0.98rem/1.8 var(--sr-cn);
-}
-
 .sr-hero__foot {
   grid-row: 2;
   display: flex;
