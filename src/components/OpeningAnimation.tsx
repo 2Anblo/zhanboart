@@ -8,7 +8,6 @@ export default function OpeningAnimation({ onComplete }: { onComplete?: () => vo
   const overlayRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLDivElement>(null);
   const lineRef = useRef<HTMLDivElement>(null);
-  const subtitleRef = useRef<HTMLDivElement>(null);
   const [shouldPlay, setShouldPlay] = useState(false);
   const { theme } = useTheme();
   const onCompleteRef = useRef(onComplete);
@@ -41,8 +40,7 @@ export default function OpeningAnimation({ onComplete }: { onComplete?: () => vo
     const overlay = overlayRef.current;
     const title = titleRef.current;
     const line = lineRef.current;
-    const subtitle = subtitleRef.current;
-    if (!overlay || !title || !line || !subtitle) return;
+    if (!overlay || !title || !line) return;
 
     const letters = title.querySelectorAll<HTMLElement>(".opening-letter");
     const tl = gsap.timeline({
@@ -55,7 +53,6 @@ export default function OpeningAnimation({ onComplete }: { onComplete?: () => vo
     gsap.set(overlay, { clipPath: "inset(0 0 0 0)" });
     gsap.set(letters, { opacity: 0, y: 16, filter: "blur(5px)" });
     gsap.set(line, { scaleX: 0 });
-    gsap.set(subtitle, { opacity: 0, y: 8 });
 
     tl.to(letters, {
       opacity: 1,
@@ -67,7 +64,6 @@ export default function OpeningAnimation({ onComplete }: { onComplete?: () => vo
       delay: 0.25,
     })
       .to(line, { scaleX: 1, duration: 0.7, ease: "power2.inOut" }, "-=0.25")
-      .to(subtitle, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, "-=0.35")
       .to({}, { duration: 0.7 }) // hold
       .to(overlay, {
         clipPath: "inset(0 0 100% 0)",
@@ -85,7 +81,6 @@ export default function OpeningAnimation({ onComplete }: { onComplete?: () => vo
   const isLight = theme === "light";
   const bg = isLight ? "var(--day-bg)" : "var(--night-bg)";
   const textColor = isLight ? "var(--day-text)" : "var(--night-text)";
-  const mutedColor = isLight ? "rgba(42,41,38,0.55)" : "rgba(230,225,216,0.55)";
   const lineColor = isLight ? "rgba(42,41,38,0.22)" : "rgba(230,225,216,0.22)";
 
   const titleText = "zhanbo.art";
@@ -140,20 +135,6 @@ export default function OpeningAnimation({ onComplete }: { onComplete?: () => vo
           transformOrigin: "center",
         }}
       />
-
-      <div
-        ref={subtitleRef}
-        style={{
-          fontFamily: "var(--font-sans)",
-          fontSize: "clamp(0.78rem, 1.1vw, 0.92rem)",
-          fontWeight: 300,
-          letterSpacing: "0.1em",
-          color: mutedColor,
-          marginTop: "1.1rem",
-        }}
-      >
-        一些不需要被总结的东西
-      </div>
     </div>
   );
 }

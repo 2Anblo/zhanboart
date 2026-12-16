@@ -145,7 +145,6 @@ function Hero({ onEnter }: { onEnter: () => void }) {
         <h1 className="sr-hero__title">
           {theme === "light" ? (<><span>窗帘拉开，</span><span>光落在墙上。</span></>) : (<><span>屏幕亮着，</span><span>房间没有开灯。</span></>)}
         </h1>
-        <p className="sr-hero__sub">一些不需要被总结的东西，在屏幕上停留过一会儿。</p>
       </div>
 
       <div className="sr-hero__foot">
