@@ -1,0 +1,84 @@
+{
+  "hero": ["trainspotting-2", "porco-4", "pulp-3", "casablanca-2", "dogday-0", "scarface-6"],
+  "reels": [
+    {
+      "key": "dogday",
+      "slug": "activity-2026-12-13-bd7b489a-bfad-4f01-a0e0-3f3ef7e5c9c5",
+      "line": "Dog Day Afternoon...",
+      "frames": [0, 2, 4, 5]
+    },
+    {
+      "key": "probably",
+      "slug": "activity-2026-12-05-41488b82-14ab-4ccc-87e9-2a4c697f1aac",
+      "line": "That is probably me.",
+      "frames": [8, 2, 3]
+    },
+    {
+      "key": "porco",
+      "slug": "activity-2026-11-28-afcd920e-f075-40a9-b0b1-b2c23468dd15",
+      "line": "看完英语配音才发现有第二条日语配音的音轨可以选...",
+      "frames": [0, 1, 4, 5, 7]
+    },
+    {
+      "key": "pulp",
+      "slug": "activity-2026-11-20-2b9b5176-04fb-441a-940e-e92af8b41ca5",
+      "line": "我觉得Jules不错，算得上是righteous man。",
+      "frames": [0, 1, 3, 4]
+    },
+    {
+      "key": "casablanca",
+      "slug": "activity-2026-11-14-8bbfc3f8-466f-46de-b15b-74a2a752cc86",
+      "line": "We will always have Paris. We will always have Summer Palace.",
+      "frames": [2, 3, 8]
+    },
+    {
+      "key": "scarface",
+      "slug": "activity-2026-11-06-2c447b18-ebad-4002-ac56-2f1e1f969e72",
+      "line": "Feeling like Tony Montana.. The world is mine!",
+      "frames": [0, 1, 6, 2]
+    },
+    {
+      "key": "trainspotting",
+      "slug": "activity-2026-10-16-145a1212-b018-43ae-999d-b0d3770543d6",
+      "line": "choose life!",
+      "frames": [2, 6, 8, 7]
+    },
+    {
+      "key": "light",
+      "slug": "activity-2026-09-29-f9735899-b4f1-4989-b9a2-9c7cc3dad31c",
+      "line": "会跌倒无数次 但爬着也要碰到光",
+      "frames": [0]
+    }
+  ],
+  "table": [
+    {
+      "key": "juice",
+      "slug": "activity-2026-10-31-2a6493a6-717a-4efb-bc63-5d47d7e041e0",
+      "line": "Money just changed everything.",
+      "frames": [0, 1]
+    },
+    {
+      "key": "rush2",
+      "slug": "activity-2026-10-23-50f6538f-95dd-4006-ae5d-22892a924c4b",
+      "line": "Anyways, i am gonna straight out here and also proud of my Chinese accent.",
+      "frames": [0]
+    },
+    {
+      "key": "rush",
+      "slug": "activity-2026-10-08-f28bc10a-caa6-418d-a613-d30590d31372",
+      "line": "Rush hour",
+      "frames": [0]
+    },
+    {
+      "key": "count",
+      "slug": "activity-2026-10-03-6446d18f-ea61-41b0-8503-803f08171667",
+      "line": "Always count on yourself.",
+      "frames": [0]
+    }
+  ],
+  "tablePicks": [
+    "porco-0", "casablanca-8", "trainspotting-6", "scarface-0", "juice-0", "pulp-4",
+    "count-0", "rush2-0", "dogday-2", "porco-7", "juice-1", "trainspotting-8",
+    "rush-0", "casablanca-3"
+  ]
+}
