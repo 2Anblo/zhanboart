@@ -162,43 +162,87 @@ function Hero({ onEnter }: { onEnter: () => void }) {
 /* 1 · 胶片                                                            */
 /* ------------------------------------------------------------------ */
 
+type FilmCell =
+  | { kind: "leader"; key: string; reel: number }
+  | { kind: "frame"; key: string; reel: number; still: HomeStill; number: number };
+
+// One continuous film: each reel opens with a leader, then its frames, numbered like a print's edge.
+const FILM: FilmCell[] = (() => {
+  const cells: FilmCell[] = [];
+  let number = 0;
+  homeReels.forEach((reel, r) => {
+    cells.push({ kind: "leader", key: `leader-${reel.key}`, reel: r });
+    reel.frames.forEach((still) => {
+      number += 1;
+      cells.push({ kind: "frame", key: still.id, reel: r, still, number });
+    });
+  });
+  return cells;
+})();
+
+const edgeNumber = (n: number) => `${Math.ceil(n / 2) + 10}${n % 2 ? "" : "A"}`;
+
 function Reels() {
   const sectionRef = useRef<HTMLElement>(null);
   const pinRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
   const stripRef = useRef<HTMLDivElement>(null);
   const progressRef = useRef<HTMLSpanElement>(null);
+  const [reel, setReel] = useState(0);
+  const [gate, setGate] = useState<HomeStill>(homeReels[0].frames[0]);
+  const current = homeReels[reel];
 
   useEffect(() => {
     const section = sectionRef.current;
     const pin = pinRef.current;
+    const track = trackRef.current;
     const strip = stripRef.current;
-    if (!section || !pin || !strip) return;
-    const frames = Array.from(strip.querySelectorAll<HTMLElement>(".sr-frame"));
+    if (!section || !pin || !track || !strip) return;
+    const cells = Array.from(strip.querySelectorAll<HTMLElement>(".sr-cell"));
+    let gateIndex = -1;
 
-    // A frame "develops" (colour, light, size) as it nears the middle of the screen.
+    // Each cell knows how far it is from the gate (the middle of the screen):
+    // --off is signed, --dist unsigned, --dev is how "developed" (lit, in colour) it is.
     let pending = 0;
-    const develop = () => {
+    const measure = () => {
       pending = 0;
       const mid = window.innerWidth / 2;
-      const reach = window.innerWidth * 0.55;
-      for (const frame of frames) {
-        const rect = frame.getBoundingClientRect();
-        if (rect.right < -200 || rect.left > window.innerWidth + 200) {
-          frame.style.setProperty("--dev", "0");
-          continue;
+      const reach = Math.max(window.innerWidth * 0.62, 480);
+      let nearest = -1;
+      let nearestDist = Infinity;
+      cells.forEach((cell, i) => {
+        // The cell box itself is never transformed (its inner body is), so this reads true layout.
+        const rect = cell.getBoundingClientRect();
+        const centre = rect.left + rect.width / 2;
+        const off = (centre - mid) / reach;
+        const dist = Math.min(1.4, Math.abs(off));
+        const v = Math.max(0, 1 - dist);
+        cell.style.setProperty("--off", Math.max(-1.4, Math.min(1.4, off)).toFixed(4));
+        cell.style.setProperty("--dist", dist.toFixed(4));
+        cell.style.setProperty("--dev", (v * v * (3 - 2 * v)).toFixed(3));
+        if (Math.abs(centre - mid) < nearestDist) {
+          nearestDist = Math.abs(centre - mid);
+          nearest = i;
         }
-        const d = Math.abs(rect.left + rect.width / 2 - mid) / reach;
-        const v = Math.max(0, 1 - d);
-        frame.style.setProperty("--dev", (v * v * (3 - 2 * v)).toFixed(3));
+      });
+      if (nearest !== gateIndex && nearest >= 0) {
+        cells[gateIndex]?.classList.remove("is-gate");
+        cells[nearest].classList.add("is-gate");
+        gateIndex = nearest;
+        const cell = FILM[nearest];
+        setReel(cell.reel);
+        if (cell.kind === "frame") setGate(cell.still);
       }
     };
-    const requestDevelop = () => {
-      if (!pending) pending = requestAnimationFrame(develop);
+    const requestMeasure = () => {
+      if (!pending) pending = requestAnimationFrame(measure);
     };
 
     const mm = gsap.matchMedia();
     mm.add("(min-width: 720px) and (prefers-reduced-motion: no-preference)", () => {
       section.classList.add("is-pinned");
+      // Fast scrolling drags the film: it skews with speed and settles when the scroll stops.
+      const skewTo = gsap.quickTo(track, "skewX", { duration: 0.5, ease: "power3.out" });
       const distance = () => Math.max(0, strip.scrollWidth - window.innerWidth);
       const tween = gsap.to(strip, {
         x: () => -distance(),
@@ -209,70 +253,115 @@ function Reels() {
           start: "top top",
           // Sideways travel runs a little faster than the scroll that drives it.
           end: () => `+=${Math.round(distance() * 0.7)}`,
-          scrub: 0.8,
+          scrub: 0.9,
           invalidateOnRefresh: true,
           onUpdate: (self) => {
             if (progressRef.current) progressRef.current.style.transform = `scaleX(${self.progress.toFixed(4)})`;
+            skewTo(gsap.utils.clamp(-7, 7, self.getVelocity() / -380));
           },
+          onScrubComplete: () => skewTo(0),
         },
       });
-      gsap.ticker.add(requestDevelop);
+      gsap.ticker.add(requestMeasure);
       return () => {
-        gsap.ticker.remove(requestDevelop);
+        gsap.ticker.remove(requestMeasure);
         tween.scrollTrigger?.kill();
         tween.kill();
-        gsap.set(strip, { clearProps: "transform" });
+        gsap.set([strip, track], { clearProps: "transform" });
         section.classList.remove("is-pinned");
       };
     });
 
     // Without pinning the strip is a native horizontal scroller.
-    strip.addEventListener("scroll", requestDevelop, { passive: true });
-    window.addEventListener("scroll", requestDevelop, { passive: true });
-    window.addEventListener("resize", requestDevelop);
-    requestDevelop();
+    strip.addEventListener("scroll", requestMeasure, { passive: true });
+    window.addEventListener("scroll", requestMeasure, { passive: true });
+    window.addEventListener("resize", requestMeasure);
+    requestMeasure();
     return () => {
       mm.revert();
       cancelAnimationFrame(pending);
-      strip.removeEventListener("scroll", requestDevelop);
-      window.removeEventListener("scroll", requestDevelop);
-      window.removeEventListener("resize", requestDevelop);
+      strip.removeEventListener("scroll", requestMeasure);
+      window.removeEventListener("scroll", requestMeasure);
+      window.removeEventListener("resize", requestMeasure);
     };
   }, []);
 
   return (
     <section ref={sectionRef} id="reels" className="sr-reels" aria-labelledby="reels-title">
       <div ref={pinRef} className="sr-reels__pin">
+        {/* The frame in the gate, thrown large and soft onto the wall behind the film. */}
+        <div className="sr-projection" aria-hidden="true">
+          <img key={gate.id} src={gate.src} alt="" width={gate.width} height={gate.height} decoding="async" />
+        </div>
+
         <header className="sr-reels__head">
           <p className="sr-kicker">01 · 胶片</p>
           <h2 id="reels-title" className="sr-section-title">有些夜晚，<br />只是看完了一部电影。</h2>
-          <p className="sr-reels__hint" aria-hidden="true">继续向下，胶片会向前走</p>
+          <p className="sr-reels__counter" aria-hidden="true">
+            <span>REEL</span> <strong>{pad(reel + 1)}</strong> <span>/ {pad(homeReels.length)}</span>
+          </p>
         </header>
-        <div ref={stripRef} className="sr-strip">
-          {homeReels.map((reel, r) => (
-            <article key={reel.key} className="sr-reel" style={{ "--frames": reel.frames.length } as CSSProperties}>
-              <Link href={`/notes/${reel.slug}`} className="sr-reel__link" aria-label={`第 ${r + 1} 卷：${reel.line}（${dot(reel.date)}）`}>
-                <div className="sr-reel__meta" aria-hidden="true">
-                  <span>REEL {pad(r + 1)}</span>
-                  <time dateTime={reel.date}>{dot(reel.date)}</time>
-                </div>
-                <div className="sr-film">
-                  {reel.frames.map((frame) => (
-                    <div key={frame.id} className="sr-frame">
-                      <img src={frame.src} alt="" width={frame.width} height={frame.height} loading="lazy" decoding="async"
-                        style={{ aspectRatio: `${frame.width} / ${frame.height}` }} />
-                    </div>
-                  ))}
-                </div>
-                <p className="sr-reel__line">{reel.line}</p>
-              </Link>
-            </article>
-          ))}
-          <div className="sr-strip__tail" aria-hidden="true">
-            <span>END OF REELS</span>
+
+        <div ref={trackRef} className="sr-track">
+          <div className="sr-gate" aria-hidden="true"><i /><i /><i /><i /></div>
+          <div ref={stripRef} className="sr-strip" aria-hidden="true">
+            {FILM.map((cell) => {
+              const note = homeReels[cell.reel];
+              return (
+                <Link key={cell.key} href={`/notes/${note.slug}`} tabIndex={-1}
+                  className={`sr-cell sr-cell--${cell.kind}`}>
+                  <span className="sr-cell__body">
+                  <span className="sr-edge sr-edge--top">
+                    {cell.kind === "leader" ? `REEL ${pad(cell.reel + 1)}` : "ZHANBO 2026"}
+                    <span>{cell.kind === "frame" ? "◂" : "▬▬"}</span>
+                  </span>
+                  {cell.kind === "leader" ? (
+                    <span className="sr-leader">
+                      <svg viewBox="0 0 100 100" aria-hidden="true">
+                        <circle cx="50" cy="50" r="40" />
+                        <circle cx="50" cy="50" r="32" />
+                        <path d="M50 2v96M2 50h96" />
+                      </svg>
+                      <strong>{pad(cell.reel + 1)}</strong>
+                      <small>{dot(note.date)}</small>
+                    </span>
+                  ) : (
+                    <span className="sr-frame">
+                      <img src={cell.still.src} alt="" width={cell.still.width} height={cell.still.height}
+                        loading="lazy" decoding="async" draggable={false}
+                        style={{ aspectRatio: `${cell.still.width} / ${cell.still.height}` }} />
+                    </span>
+                  )}
+                  <span className="sr-edge sr-edge--bottom">
+                    {cell.kind === "frame" ? `▸ ${edgeNumber(cell.number)}` : "LEADER"}
+                  </span>
+                  </span>
+                </Link>
+              );
+            })}
+            <span className="sr-strip__tail">END OF REELS</span>
           </div>
         </div>
+
+        <div className="sr-subtitle">
+          <p className="sr-subtitle__meta" aria-hidden="true">
+            REEL {pad(reel + 1)} — {dot(current.date)}
+          </p>
+          <Link key={current.key} href={`/notes/${current.slug}`} className="sr-subtitle__line">
+            {current.line}
+            <span className="sr-subtitle__go" aria-hidden="true">看这条动态 ↗</span>
+          </Link>
+        </div>
+
         <div className="sr-reels__progress" aria-hidden="true"><span ref={progressRef} /></div>
+
+        <ol className="sr-visually-hidden" aria-label="胶片里的动态">
+          {homeReels.map((item, r) => (
+            <li key={item.key}>
+              <Link href={`/notes/${item.slug}`}>第 {r + 1} 卷，{dot(item.date)}：{item.line}</Link>
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   );
