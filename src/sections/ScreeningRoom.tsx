@@ -297,9 +297,6 @@ function Reels() {
         <header className="sr-reels__head">
           <p className="sr-kicker">胶片</p>
           <h2 id="reels-title" className="sr-section-title">有些夜晚，<br />只是看完了一部电影。</h2>
-          <p className="sr-reels__counter" aria-hidden="true">
-            <span>REEL</span> <strong>{pad(reel + 1)}</strong> <span>/ {pad(homeReels.length)}</span>
-          </p>
         </header>
 
         <div ref={trackRef} className="sr-track">
@@ -312,7 +309,7 @@ function Reels() {
                   className={`sr-cell sr-cell--${cell.kind}`}>
                   <span className="sr-cell__body">
                   <span className="sr-edge sr-edge--top">
-                    {cell.kind === "leader" ? `REEL ${pad(cell.reel + 1)}` : "ZHANBO 2026"}
+                    ZHANBO 2026
                     <span>{cell.kind === "frame" ? "◂" : "▬▬"}</span>
                   </span>
                   {cell.kind === "leader" ? (
@@ -322,8 +319,7 @@ function Reels() {
                         <circle cx="50" cy="50" r="32" />
                         <path d="M50 2v96M2 50h96" />
                       </svg>
-                      <strong>{pad(cell.reel + 1)}</strong>
-                      <small>{dot(note.date)}</small>
+                      <strong>{dot(note.date)}</strong>
                     </span>
                   ) : (
                     <span className="sr-frame">
@@ -345,7 +341,7 @@ function Reels() {
 
         <div className="sr-subtitle">
           <p className="sr-subtitle__meta" aria-hidden="true">
-            REEL {pad(reel + 1)} — {dot(current.date)}
+            {dot(current.date)}
           </p>
           <Link key={current.key} href={`/notes/${current.slug}`} className="sr-subtitle__line">
             {current.line}
@@ -392,7 +388,7 @@ function scatter(count: number, cols = 5, visible = count): Placement[] {
     return {
       fx: Math.min(1, Math.max(0, (col + 0.1 + rand() * 0.8) / cols * 1.06 - 0.03)),
       fy: Math.min(1, Math.max(0, (row + 0.08 + rand() * 0.84) / rows)),
-      r: (rand() - 0.5) * 22,
+      r: (rand() - 0.5) * 14,
     };
   });
 }
@@ -400,11 +396,12 @@ function scatter(count: number, cols = 5, visible = count): Placement[] {
 function placeStyle(p: Placement): CSSProperties {
   return {
     left: `calc(${p.fx.toFixed(4)} * (100% - var(--sw)))`,
-    top: `calc(${p.fy.toFixed(4)} * (100% - var(--sw)))`,
+    top: `calc(${p.fy.toFixed(4)} * (100% - var(--sh)))`,
     "--r": `${p.r.toFixed(2)}deg`,
   } as CSSProperties;
 }
 
+// Five loose columns so the larger slides overlap only at the edges.
 const INITIAL_PLACES = scatter(tableStills.length);
 const layoutFor = (narrow: boolean) =>
   narrow ? scatter(tableStills.length, 2, NARROW_SLIDES) : scatter(tableStills.length);
@@ -626,14 +623,13 @@ function LightTable() {
               onPointerDown={onPointerDown(i)} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}
               onKeyDown={onKeyDown(i)} onFocus={(event) => lift(event.currentTarget)}>
               <span className="sr-slide__mount">
-                <span className="sr-slide__label" aria-hidden="true">
-                  <span>ZB</span>
-                  <span>{dot(still.date)}</span>
-                </span>
                 <span className="sr-slide__window">
                   <img src={still.small} data-full={still.src} alt="" width={still.width} height={still.height} loading="lazy" decoding="async" draggable={false} />
                 </span>
-                <figcaption className="sr-slide__caption">{still.line}</figcaption>
+                <figcaption className="sr-slide__caption">
+                  <time dateTime={still.date}>{dot(still.date)}</time>
+                  <span>{still.line}</span>
+                </figcaption>
               </span>
             </figure>
           ))}
